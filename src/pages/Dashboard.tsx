@@ -6,6 +6,7 @@ import CurrencySelector from "../components/currency/CurrencySelector";
 import { LOGO_TALLER_360_DATA_URL } from "../utils/logoBase64";
 import { useCompany } from "../context/CompanyContext";
 import GrqlChatWidget from "../components/chat/GrqlChatWidget";
+import { useGrqlPush } from "../hooks/use-grql-push";
 
 interface MenuItem {
   name: string;
@@ -127,6 +128,7 @@ export default function Dashboard() {
   const location = useLocation();
   const { user, logout } = useAuth();
   const { company } = useCompany();
+  useGrqlPush();
   
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
