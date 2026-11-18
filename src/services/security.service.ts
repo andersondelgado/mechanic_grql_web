@@ -1,6 +1,6 @@
 /**
  * SecurityService — Autenticación gRQL.
- * Patrón adoptado de Lusiana: usa workflow_security → signin/signup.
+ * Patrón adoptado de Elytrabit / Lusiana: usa workflow_security → signin/signup.
  */
 import { workflowJson } from '../api/client';
 import { lambdaDecode, DB_LAMBDAS, BASE_URL } from '../api/config';
@@ -30,6 +30,22 @@ export const SecurityService = {
     localStorage.setItem('lambdaToken', token);
   },
 
+  setUser(user: any): void {
+    if (user) {
+      localStorage.setItem('user', JSON.stringify(user));
+    }
+  },
+
+  getUser(): any | null {
+    const raw = localStorage.getItem('user');
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  },
+
   logout(): void {
     localStorage.removeItem('token');
     localStorage.removeItem('lambdaToken');
@@ -48,7 +64,35 @@ export const SecurityService = {
     return localStorage.getItem('lambdaToken');
   },
 
+  isTokenExpired(token: string | null): boolean {
+    if (!token) return true;
+    const parts = token.split('.');
+    if (parts.length !== 3) return true;
+    try {
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+      const payload = JSON.parse(atob(padded));
+      if (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()) {
+        return true;
+      }
+      return false;
+    } catch {
+      return true;
+    }
+  },
+
   isAuthenticated(): boolean {
-    return !!localStorage.getItem('lambdaToken') || !!localStorage.getItem('token');
+    const token = localStorage.getItem('lambdaToken') || localStorage.getItem('token');
+    if (!token) return false;
+
+    if (this.isTokenExpired(token)) {
+      this.logout();
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('auth:expired'));
+      }
+      return false;
+    }
+
+    return true;
   },
 };

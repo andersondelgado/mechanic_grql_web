@@ -22,7 +22,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const storedToken = localStorage.getItem("lambdaToken") || localStorage.getItem("token");
     const storedUser = localStorage.getItem("user");
-    if (storedToken && storedUser) {
+    if (storedToken && SecurityService.isTokenExpired(storedToken)) {
+      SecurityService.logout();
+      setToken(null);
+      setUser(null);
+    } else if (storedToken && storedUser) {
       try {
         setToken(storedToken);
         setUser(JSON.parse(storedUser));

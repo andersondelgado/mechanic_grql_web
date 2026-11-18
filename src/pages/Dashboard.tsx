@@ -5,6 +5,7 @@ import GeminiCopilotDrawer from "../components/ai/GeminiCopilotDrawer";
 import CurrencySelector from "../components/currency/CurrencySelector";
 import { LOGO_TALLER_360_DATA_URL } from "../utils/logoBase64";
 import { useCompany } from "../context/CompanyContext";
+import GrqlChatWidget from "../components/chat/GrqlChatWidget";
 
 interface MenuItem {
   name: string;
@@ -348,6 +349,9 @@ export default function Dashboard() {
 
       {/* Copiloto Gemini (IA Generativa) */}
       <GeminiCopilotDrawer open={copilotOpen} onClose={() => setCopilotOpen(false)} />
+
+      {/* Chat Transversal gRQL Live Floating Widget */}
+      <GrqlChatWidget />
     </div>
   );
 }
