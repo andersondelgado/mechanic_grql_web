@@ -3,6 +3,23 @@ export interface BaseEntity {
   created_at?: string;
   updated_at?: string;
   owner?: string;
+  workshop_fk_id?: string;
+}
+
+export interface Workshop extends BaseEntity {
+  workshop_id?: string;
+  name: string;
+  tax_id?: string;
+  address?: string;
+  phone?: string;
+  email?: string;
+  city?: string;
+  country?: string;
+  logo_url?: string;
+  is_active?: boolean;
+  plan_tier?: string;
+  subscription_status?: string;
+  max_employees?: number;
 }
 
 export interface Client extends BaseEntity {

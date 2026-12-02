@@ -1,3 +1,4 @@
+export * from './workshop.service';
 export * from './client.service';
 export * from './vehicle.service';
 export * from './supplier.service';

@@ -93,6 +93,8 @@ export function handleSessionExpired(): void {
     localStorage.removeItem('lambdaToken');
     localStorage.removeItem('user');
     localStorage.removeItem('owner');
+    localStorage.removeItem('active_workshop');
+    localStorage.removeItem('assigned_workshops');
     sessionStorage.removeItem('token');
     sessionStorage.removeItem('lambdaToken');
     sessionStorage.removeItem('user');
@@ -148,6 +150,19 @@ export class HttpClient {
     const lambdaToken = localStorage.getItem('lambdaToken') || localStorage.getItem('token');
     if (lambdaToken && !headers.has('X-Grql-Lambda')) {
       headers.set('X-Grql-Lambda', lambdaToken);
+    }
+
+    if (typeof window !== 'undefined') {
+      try {
+        const rawW = localStorage.getItem('active_workshop');
+        if (rawW) {
+          const parsedW = JSON.parse(rawW);
+          const wId = parsedW?.workshop_id || parsedW?.id || '';
+          if (wId) {
+            headers.set('X-Grql-Lambda-Object', btoa(JSON.stringify({ workshop_fk_id: wId, workshopId: wId })));
+          }
+        }
+      } catch { }
     }
 
     // Serialización del body si no es ya string ni FormData
